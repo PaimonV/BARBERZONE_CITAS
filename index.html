@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BarberZone - Citas y Clientes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: #f4f4f6;
+      color: #222;
+      margin: 0;
+      padding: 20px;
+    }
+    .contenedor {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #222;
+      padding-bottom: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .tabs button {
+      padding: 8px 16px;
+      border: 1px solid #222;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tabs button.activo {
+      background: #222;
+      color: #fff;
+    }
+    .resumen {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .caja {
+      background: #fff;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      flex: 1;
+    }
+    .caja span {
+      display: block;
+      font-size: 13px;
+      color: #666;
+    }
+    .caja strong {
+      font-size: 22px;
+    }
+    .panel {
+      background: #fff;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button.btn-guardar {
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.btn-guardar:hover {
+      background: #333;
+    }
+    .filtros {
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .filtros input {
+      max-width: 250px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+    th {
+      background: #fafafa;
+      font-weight: 600;
+    }
+    .estado-select {
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      border: 1px solid #ccc;
+    }
+    .pendiente { background: #fff3cd; color: #856404; }
+    .paso { background: #d4edda; color: #155724; }
+    .cancelo { background: #f8d7da; color: #721c24; }
+    .btn-eliminar {
+      background: transparent;
+      border: 1px solid #dc3545;
+      color: #dc3545;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-eliminar:hover {
+      background: #dc3545;
+      color: #fff;
+    }
+    .oculto {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="contenedor">
+  <header>
+    <h1>BarberZone</h1>
+    <div class="tabs">
+      <button id="tabCitas" class="activo" onclick="cambiarVista('citas')">Citas</button>
+      <button id="tabClientes" onclick="cambiarVista('clientes')">Clientes</button>
+    </div>
+  </header>
+
+  <div class="resumen">
+    <div class="caja">
+      <span>Pendientes</span>
+      <strong id="contPendiente">0</strong>
+    </div>
+    <div class="caja">
+      <span>Ya pasó</span>
+      <strong id="contPaso">0</strong>
+    </div>
+    <div class="caja">
+      <span>Canceló cita</span>
+      <strong id="contCancelo">0</strong>
+    </div>
+  </div>
+
+  <!-- VISTA CITAS -->
+  <div id="vistaCitas">
+    <div class="panel">
+      <form id="formCita">
+        <div>
+          <label>Cliente</label>
+          <input type="text" id="cliente" required placeholder="Nombre completo">
+        </div>
+        <div>
+          <label>Teléfono</label>
+          <input type="tel" id="telefono" required placeholder="Ej. 5512345678">
+        </div>
+        <div>
+          <label>Servicio</label>
+          <select id="servicio">
+            <option value="Corte clásico">Corte clásico</option>
+            <option value="Corte y barba">Corte y barba</option>
+            <option value="Afeitado">Afeitado</option>
+            <option value="Diseño / Fade">Diseño / Fade</option>
+          </select>
+        </div>
+        <div>
+          <label>Barbero</label>
+          <select id="barbero">
+            <option value="Carlos">Carlos</option>
+            <option value="Miguel">Miguel</option>
+            <option value="Andrés">Andrés</option>
+          </select>
+        </div>
+        <div>
+          <label>Fecha</label>
+          <input type="date" id="fecha" required>
+        </div>
+        <div>
+          <label>Hora</label>
+          <input type="time" id="hora" required>
+        </div>
+        <div>
+          <label>Estado</label>
+          <select id="estado">
+            <option value="Pendiente">Pendiente</option>
+            <option value="Ya pasó">Ya pasó</option>
+            <option value="Canceló cita">Canceló cita</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="btn-guardar">Agendar cita</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="filtros">
+        <input type="text" id="buscarCita" placeholder="Buscar cliente o barbero..." onkeyup="renderizarCitas()">
+        <select id="filtroEstado" onchange="renderizarCitas()" style="max-width: 180px;">
+          <option value="Todos">Todos los estados</option>
+          <option value="Pendiente">Pendiente</option>
+          <option value="Ya pasó">Ya pasó</option>
+          <option value="Canceló cita">Canceló cita</option>
+        </select>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha / Hora</th>
+            <th>Cliente</th>
+            <th>Teléfono</th>
+            <th>Servicio</th>
+            <th>Barbero</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tablaCitas"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VISTA CLIENTES -->
+  <div id="vistaClientes" class="oculto">
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th>Citas completadas (Ya pasó)</th>
+            <th>Cancelaciones</th>
+            <th>Última visita</th>
+          </tr>
+        </thead>
+        <tbody id="tablaClientes"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  let citas = JSON.parse(localStorage.getItem('barberzone_citas')) || [];
+
+  document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+
+  function guardarDatos() {
+    localStorage.setItem('barberzone_citas', JSON.stringify(citas));
+    actualizarContadores();
+  }
+
+  document.getElementById('formCita').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const nuevaCita = {
+      id: Date.now(),
+      cliente: document.getElementById('cliente').value.trim(),
+      telefono: document.getElementById('telefono').value.trim(),
+      servicio: document.getElementById('servicio').value,
+      barbero: document.getElementById('barbero').value,
+      fecha: document.getElementById('fecha').value,
+      hora: document.getElementById('hora').value,
+      estado: document.getElementById('estado').value
+    };
+    citas.push(nuevaCita);
+    guardarDatos();
+    this.reset();
+    document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+    renderizarCitas();
+  });
+
+  function cambiarEstado(id, nuevoEstado) {
+    const cita = citas.find(c => c.id === id);
+    if (cita) {
+      cita.estado = nuevoEstado;
+      guardarDatos();
+      renderizarCitas();
+    }
+  }
+
+  function eliminarCita(id) {
+    if (confirm('¿Eliminar esta cita?')) {
+      citas = citas.filter(c => c.id !== id);
+      guardarDatos();
+      renderizarCitas();
+    }
+  }
+
+  function claseEstado(estado) {
+    if (estado === 'Pendiente') return 'pendiente';
+    if (estado === 'Ya pasó') return 'paso';
+    return 'cancelo';
+  }
+
+  function actualizarContadores() {
+    document.getElementById('contPendiente').textContent = citas.filter(c => c.estado === 'Pendiente').length;
+    document.getElementById('contPaso').textContent = citas.filter(c => c.estado === 'Ya pasó').length;
+    document.getElementById('contCancelo').textContent = citas.filter(c => c.estado === 'Canceló cita').length;
+  }
+
+  function renderizarCitas() {
+    const tbody = document.getElementById('tablaCitas');
+    const busqueda = document.getElementById('buscarCita').value.toLowerCase();
+    const filtro = document.getElementById('filtroEstado').value;
+
+    const filtradas = citas.filter(c => {
+      const coincideTexto = c.cliente.toLowerCase().includes(busqueda) || c.barbero.toLowerCase().includes(busqueda);
+      const coincideEstado = filtro === 'Todos' || c.estado === filtro;
+      return coincideTexto && coincideEstado;
+    });
+
+    tbody.innerHTML = filtradas.map(c => `
+      <tr>
+        <td>${c.fecha} - <strong>${c.hora}</strong></td>
+        <td>${c.cliente}</td>
+        <td>${c.telefono}</td>
+        <td>${c.servicio}</td>
+        <td>${c.barbero}</td>
+        <td>
+          <select class="estado-select ${claseEstado(c.estado)}" onchange="cambiarEstado(${c.id}, this.value)">
+            <option value="Pendiente" ${c.estado === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+            <option value="Ya pasó" ${c.estado === 'Ya pasó' ? 'selected' : ''}>Ya pasó</option>
+            <option value="Canceló cita" ${c.estado === 'Canceló cita' ? 'selected' : ''}>Canceló cita</option>
+          </select>
+        </td>
+        <td>
+          <button class="btn-eliminar" onclick="eliminarCita(${c.id})">Eliminar</button>
+        </td>
+      </tr>
+    `).join('');
+
+    actualizarContadores();
+  }
+
+  function renderizarClientes() {
+    const tbody = document.getElementById('tablaClientes');
+    const mapaClientes = {};
+
+    citas.forEach(c => {
+      const clave = c.telefono || c.cliente;
+      if (!mapaClientes[clave]) {
+        mapaClientes[clave] = {
+          nombre: c.cliente,
+          telefono: c.telefono,
+          paso: 0,
+          cancelo: 0,
+          ultimaFecha: c.fecha
+        };
+      }
+      if (c.estado === 'Ya pasó') mapaClientes[clave].paso++;
+      if (c.estado === 'Canceló cita') mapaClientes[clave].cancelo++;
+      if (c.fecha > mapaClientes[clave].ultimaFecha) {
+        mapaClientes[clave].ultimaFecha = c.fecha;
+      }
+    });
+
+    const lista = Object.values(mapaClientes);
+    tbody.innerHTML = lista.map(cli => `
+      <tr>
+        <td><strong>${cli.nombre}</strong></td>
+        <td>${cli.telefono}</td>
+        <td>${cli.paso}</td>
+        <td>${cli.cancelo}</td>
+        <td>${cli.ultimaFecha}</td>
+      </tr>
+    `).join('');
+  }
+
+  function cambiarVista(vista) {
+    document.getElementById('vistaCitas').classList.toggle('oculto', vista !== 'citas');
+    document.getElementById('vistaClientes').classList.toggle('oculto', vista !== 'clientes');
+    document.getElementById('tabCitas').classList.toggle('activo', vista === 'citas');
+    document.getElementById('tabClientes').classList.toggle('activo', vista === 'clientes');
+
+    if (vista === 'clientes') renderizarClientes();
+  }
+
+  renderizarCitas();
+</script>
+
+</body>
+</html>
